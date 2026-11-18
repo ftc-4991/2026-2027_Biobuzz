@@ -14,6 +14,7 @@ import com.seattlesolvers.solverslib.geometry.Pose2d;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Drive;
+import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Pinpoint;
 import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
 
 public class Robot extends com.seattlesolvers.solverslib.command.Robot {
@@ -60,8 +61,14 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
                         () -> !gamepadOne.getButton(GamepadKeys.Button.Y)
                 )
         );
-        gamepadOne.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(new InstantCommand(drive::resetIMU));
-        gamepadOne.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whileHeld(drive.pidToTarget(() -> 0.0));
+        CommandScheduler.getInstance().setDefaultCommand(
+                turret,
+                turret.rotate(
+                        () -> gamepadOne.getRightX() * 0.25
+                )
+        );
+        gamepadOne.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(turret.resetTurretAngle());
+        gamepadOne.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whileHeld(turret.pidToTarget(() -> 0.0));
 //        CommandScheduler.getInstance().setDefaultCommand(drive, drive.pidToTarget(()-> 0.0));
     }
 
