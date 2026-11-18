@@ -31,6 +31,7 @@ public class HardwareDevices {
     public static final MotorMeta frDrive = new MotorMeta("frDrive", Motor.GoBILDA.RPM_312);
     public static final MotorMeta blDrive = new MotorMeta("blDrive", Motor.GoBILDA.RPM_312);
     public static final MotorMeta brDrive = new MotorMeta("brDrive", Motor.GoBILDA.RPM_312);
+    public static final MotorMeta turret = new MotorMeta("turret", Motor.GoBILDA.RPM_312);
 
     public static final class MotorMeta {
         public final String motorName;
@@ -41,4 +42,6 @@ public class HardwareDevices {
             this.goBILDA = goBILDA;
         }
     }
+
+    public static final double RPM312_TICKS_PER_REV = 537.7;
 }

@@ -14,13 +14,13 @@ import com.seattlesolvers.solverslib.geometry.Pose2d;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Drive;
-import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Pinpoint;
-import org.firstinspires.ftc.teamcode.util.logger.tunables.LoggedTunableNumber;
+import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
 
 public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     //Subsystems go here
     private final FtcDashboard ftcDashboard;
     private final Drive drive;
+    private final Turret turret;
     private final Pinpoint pinpoint;
 
     public enum OpModeType {
@@ -31,11 +31,13 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         //Initialize subsystems
         ftcDashboard = FtcDashboard.getInstance();
         drive = new Drive();
+        turret = new Turret();
         pinpoint = new Pinpoint();
 
         //Register subsystems
         register(
-                drive
+                drive,
+                turret
         );
 
         initAll();
