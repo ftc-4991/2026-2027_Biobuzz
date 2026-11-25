@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.robot.subsystems.turret;
+package org.firstinspires.ftc.teamcode.robot.subsystems.shooter;
 
 import static org.firstinspires.ftc.teamcode.robot.constants.HardwareDevices.HARDWARE_MAP;
 import static org.firstinspires.ftc.teamcode.robot.constants.HardwareDevices.RPM312_TICKS_PER_REV;
@@ -15,16 +15,14 @@ import com.seattlesolvers.solverslib.command.Subsystem;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
-import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Drive;
 import org.firstinspires.ftc.teamcode.util.GearRatio;
 
-import java.util.Collections;
 import java.util.Set;
 import java.util.function.DoubleSupplier;
 
 @Config
 public class Turret extends SubsystemBase {
-    public static PIDCoefficients PID = new PIDCoefficients(0, 0, 0);
+    public static PIDCoefficients PID = new PIDCoefficients(3, 0, 1.5);
 
     private static final GearRatio motorToMechanism = new GearRatio().gear(64).gear(176).axle();
     private final MotorEx motor;
@@ -77,7 +75,7 @@ public class Turret extends SubsystemBase {
 
                 ftcDashboard.sendTelemetryPacket(packet);
 
-                motor.set(pidController.calculate(targetHeading.getAsDouble(), error));
+                motor.set(-pidController.calculate(targetHeading.getAsDouble(), error));
             }
         };
     }

@@ -4,9 +4,7 @@ import static org.firstinspires.ftc.teamcode.robot.constants.HardwareDevices.gam
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
-import com.pedropathing.math.Pose;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
-import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
@@ -15,7 +13,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Drive;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Pinpoint;
-import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
+import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Turret;
 
 public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     //Subsystems go here
@@ -64,7 +62,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         CommandScheduler.getInstance().setDefaultCommand(
                 turret,
                 turret.rotate(
-                        () -> gamepadOne.getRightX() * 0.25
+                        () -> gamepadOne.getRightX() * 0.50
                 )
         );
         gamepadOne.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(turret.resetTurretAngle());

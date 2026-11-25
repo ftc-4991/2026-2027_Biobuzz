@@ -44,4 +44,5 @@ public class HardwareDevices {
     }
 
     public static final double RPM312_TICKS_PER_REV = 537.7;
+    public static final double RPM6000_TICKS_PER_REV = 28;
 }
