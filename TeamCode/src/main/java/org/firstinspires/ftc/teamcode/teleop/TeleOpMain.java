@@ -28,10 +28,10 @@ public class TeleOpMain extends LinearOpMode {
 
     //Creating the Booleans
     double flyWheelRotation;
-    double currentTurretRotation;
-    double targetRotation = 0;
-    double minimumRotation;
-    double maximumRotation;
+    int currentTurretRotation;
+    int targetRotation = 0;
+    int minimumRotation = -365;
+    int maximumRotation = 365;
     double flyWheelRollerPower = 0;
     double flyWheelHoodPosition = 0;
     double frontLeftPower;
@@ -101,11 +101,11 @@ public class TeleOpMain extends LinearOpMode {
     public void wheels(){
         //Control the robots basic x and y axis movement and rotation(theta)
         double y = gamepad1.left_stick_y;
-        y = y * Math.abs(y);
+        //y = y * Math.abs(y);
         double x = -gamepad1.left_stick_x;
-        x = x * Math.abs(x);
+        //x = x * Math.abs(x);
         double rotation = -gamepad1.right_stick_x;
-        rotation = rotation * Math.abs(rotation);
+        //rotation = rotation * Math.abs(rotation);
 
         //Creating more booleans for the basic field movement
         frontLeftPower = y + x + rotation;
@@ -139,7 +139,8 @@ public class TeleOpMain extends LinearOpMode {
                  rightRoller.setPower(0);
              } else {
                  isIntaking = true;
-                 topRoller.setPower(1);
+                 isRejecting = false; //prevents both variables from being true at once
+                 topRoller.setPower(-1); //the motor has to be reversed to work as intended
                  leftRoller.setPower(1);
                  rightRoller.setPower(1);
              }
@@ -149,18 +150,22 @@ public class TeleOpMain extends LinearOpMode {
          if(gamepad1.leftBumperWasPressed()){
              if(isRejecting){
                  isRejecting = false;
+
                  topRoller.setPower(0);
                  leftRoller.setPower(0);
                  rightRoller.setPower(0);
              } else {
                  isRejecting = true;
-                 topRoller.setPower(-1);
+                 isIntaking = false; //Prevents variables from both being true at once
+                 topRoller.setPower(1); //the motor has to be reversed to work as intended
                  leftRoller.setPower(-1);
                  rightRoller.setPower(-1);
              }
          } //end tag for if(isRejecting)
          if (gamepad1.bWasPressed()){
              topRoller.setPower(0);
+             leftRoller.setPower(0);
+             rightRoller.setPower(0);
          }
      }
 
@@ -204,30 +209,39 @@ public class TeleOpMain extends LinearOpMode {
      * Setting the movement for the turret rotation.
      */
     public void flyWheelRotationControls(){
+    /*    currentTurretRotation = flyWheelRotationalMotor.getCurrentPosition();
          //Setting the Turret Rotation
              if(gamepad2.xWasPressed()){
-                if(currentTurretRotation - 500 >= minimumRotation) {
-                    targetRotation = currentTurretRotation - 500;
+                if(currentTurretRotation - 5 > minimumRotation) {
+                    targetRotation = targetRotation - 5;
                 } else {
                     targetRotation = minimumRotation;
                 }
-
-                flyWheelRotationalMotor.setTargetPosition((int)targetRotation);
+                flyWheelRotationalMotor.setPower(-.001);
+                flyWheelRotationalMotor.setTargetPosition(targetRotation);
                 flyWheelRotationalMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                sleep(500);
-                flyWheelRotationalMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+                sleep(50);
             }
             if(gamepad2.bWasPressed()) {
-                if (currentTurretRotation + 500 <= maximumRotation) {
-                    targetRotation = currentTurretRotation + 500;
+                if (currentTurretRotation + 5 < maximumRotation) {
+                    targetRotation = targetRotation + 5;
                 } else {
                     targetRotation = maximumRotation;
                 }
-                flyWheelRotationalMotor.setTargetPosition((int) targetRotation);
+                flyWheelRotationalMotor.setPower(.001);
+                flyWheelRotationalMotor.setTargetPosition( targetRotation);
                 flyWheelRotationalMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                sleep(500);
-                flyWheelRotationalMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+                sleep(50);
             }
+            if ((targetRotation <= currentTurretRotation + 7 && targetRotation >= currentTurretRotation - 7) || currentTurretRotation > maximumRotation || currentTurretRotation < minimumRotation) {
+                flyWheelRotationalMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+                flyWheelRotationalMotor.setPower(0);
+            }
+
+     */
+
      }
 
     /**
@@ -250,6 +264,8 @@ public class TeleOpMain extends LinearOpMode {
          telemetry.addData("Fly Wheel Speed", flyWheelRollerPower);
          telemetry.addData("Fly Wheel Hood Position", flyWheelHoodPosition);
          telemetry.addData("Fly Wheel Servo Position: ", flyWheelHood.getPosition());
+         telemetry.addData("Target Turret Rotation (Ticks): ", targetRotation);
+         telemetry.addData("Current Turret Rotation (Ticks): ", currentTurretRotation);
          telemetry.update();
      }
 
