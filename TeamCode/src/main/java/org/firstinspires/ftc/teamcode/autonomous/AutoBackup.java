@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 public class AutoBackup extends LinearOpMode{
-    //Seting names for the motors
+    //Setting names for the motors
     DcMotor frontLeft;
     DcMotor backLeft;
     DcMotor frontRight;
@@ -34,9 +34,9 @@ public class AutoBackup extends LinearOpMode{
         frontRight.setPower(0.5);
         backLeft.setPower(0.5);
         backRight.setPower(0.5);
-        //set ammount of time robot is in movement
+        //set amount of time robot is in movement
         sleep(2000);
-        //stop motors
+        //stop motors power
         frontLeft.setPower(0);
         frontRight.setPower(0);
         backLeft.setPower(0);
