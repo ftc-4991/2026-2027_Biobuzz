@@ -23,15 +23,15 @@ public class TeleOpMain extends LinearOpMode {
     CRServo rightRoller; //Right wheel of the Intake
     DcMotor flyWheelRoller; //Wheel for the Turret
     Servo flyWheelHood;  //Hood of the Turret
-    DcMotor turretRotationalMotor;  //Motor to rotate the Turret
+    DcMotor flyWheelRotationalMotor;  //Motor to rotate the Turret
     DcMotor transferWheel;  //Wheel to take the pollen from the intake to the turret
 
     //Creating the Booleans
-    //double flyWheelRotation;
-    //double currentTurretRotation;
-    //double targetRotation = 0;
-    //double minimumRotation;
-   // double maximumRotation;
+    double flyWheelRotation;
+    double currentTurretRotation;
+    double targetRotation = 0;
+    double minimumRotation;
+    double maximumRotation;
     double flyWheelRollerPower = 0;
     double flyWheelHoodPosition = 0;
     double frontLeftPower;
@@ -62,7 +62,7 @@ public class TeleOpMain extends LinearOpMode {
         rightRoller = hardwareMap.get(CRServo.class, "rightRoller");
         flyWheelRoller = hardwareMap.get(DcMotor.class, "flyWheelRoller");
         flyWheelHood = hardwareMap.get(Servo.class, "hood");
-        turretRotationalMotor = hardwareMap.get(DcMotor.class, "turret horizontal rotation motor");
+        flyWheelRotationalMotor = hardwareMap.get(DcMotor.class, "turretHorizontalRotationMotor");
         transferWheel=hardwareMap.get(DcMotor.class,"transferWheel");
 
     }
@@ -72,10 +72,10 @@ public class TeleOpMain extends LinearOpMode {
      */
     public void initializeHardware(){
         //Choosing how the motor runs at default
-        turretRotationalMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        flyWheelRotationalMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         //Setting the brake variable
-        turretRotationalMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        flyWheelRotationalMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         //Setting the motor's directions
         frontLeft.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -86,7 +86,7 @@ public class TeleOpMain extends LinearOpMode {
         leftRoller.setDirection(DcMotorSimple.Direction.REVERSE);
         rightRoller.setDirection(DcMotorSimple.Direction.FORWARD);
         flyWheelRoller.setDirection(DcMotorSimple.Direction.FORWARD);
-        turretRotationalMotor.setDirection(DcMotor.Direction.FORWARD);
+        flyWheelRotationalMotor.setDirection(DcMotor.Direction.FORWARD);
         transferWheel.setDirection(DcMotorSimple.Direction.REVERSE);
 
         //Setting the fly wheel shield initial position
@@ -203,14 +203,15 @@ public class TeleOpMain extends LinearOpMode {
     /**
      * Setting the movement for the turret rotation.
      */
-    public void turretRotationControls(){
+    public void flyWheelRotationControls(){
          //Setting the Turret Rotation
-            /* if(gamepad2.xWasPressed()){
+             if(gamepad2.xWasPressed()){
                 if(currentTurretRotation - 500 >= minimumRotation) {
                     targetRotation = currentTurretRotation - 500;
                 } else {
                     targetRotation = minimumRotation;
                 }
+
                 flyWheelRotationalMotor.setTargetPosition((int)targetRotation);
                 flyWheelRotationalMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
                 sleep(500);
@@ -227,10 +228,10 @@ public class TeleOpMain extends LinearOpMode {
                 sleep(500);
                 flyWheelRotationalMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             }
-            */
      }
-     /**
-     * Controls for the transfer wheel.
+
+    /**
+     * Loader Wheel Controls
      */
     public void transferWheelControls(){
          //Setting the Transfer Wheel actions
@@ -248,6 +249,7 @@ public class TeleOpMain extends LinearOpMode {
          //Creating and Setting the Telemetry
          telemetry.addData("Fly Wheel Speed", flyWheelRollerPower);
          telemetry.addData("Fly Wheel Hood Position", flyWheelHoodPosition);
+         telemetry.addData("Fly Wheel Servo Position: ", flyWheelHood.getPosition());
          telemetry.update();
      }
 
@@ -272,7 +274,7 @@ public class TeleOpMain extends LinearOpMode {
 
            flyWheelHoodControls();
 
-           turretRotationControls();
+           flyWheelRotationControls();
 
            transferWheelControls();
 
