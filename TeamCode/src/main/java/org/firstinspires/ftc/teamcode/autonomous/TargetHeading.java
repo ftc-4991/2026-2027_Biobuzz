@@ -3,7 +3,10 @@ package org.firstinspires.ftc.teamcode.autonomous;
 
 import com.pedropathing.follower.Follower;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Point;
+
+import java.util.function.DoubleSupplier;
 
 public class TargetHeading {
 
@@ -14,7 +17,7 @@ public class TargetHeading {
     private Point robotPoint; // may be redundant
     private Point cornerPoint; //should use the x value of the robotPoint and the Y value of the hive point
 
-    private double currentHeading;
+    private DoubleSupplier currentHeading;
     private double targetHeading;
     private double hypotenuseDistance;
     private double xDistance;
@@ -22,13 +25,81 @@ public class TargetHeading {
 
     private double upperAngleLimit;
     private double lowerAngleLimit;
-
+    private Telemetry telemetry;
 
     private Follower follower;
 
-    private double robotX;
-    private double robotY;
+    private DoubleSupplier robotX;
+    private DoubleSupplier robotY;
     private double robotHeading;
+    public enum Alliance {
+        RED, BLUE
+    }
+    public enum Quadrant {
+        QUADRANT1, QUADRANT2, QUADRANT3, QUADRANT4
+    }
+    public enum TargetHive {
+        TOP_HIVE, BOTTOM_HIVE
+    }
+    private Alliance alliance;
+    private Quadrant quadrant;
+    private TargetHive targetHive;
+
+    public TargetHeading(Follower f, Alliance a, Telemetry t) {
+        telemetry = t;
+        alliance = a;
+        this.follower = f;
+        currentHeading = () -> f.pose().heading();
+        robotX = () -> f.pose().x();
+        robotY = () -> f.pose().y();
+        robotPoint = new Point(robotX.getAsDouble(), robotY.getAsDouble());
+        determineQuadrant();
+        setDistances();
+    }
+
+    private void setDistances() {
+        robotX = () -> follower.pose().x();
+        robotY = () -> follower.pose().y();
+        updateRobotPoint();
+
+        if (quadrant == Quadrant.QUADRANT3) {
+            //Red Top
+            cornerPoint = new Point(RED_TOP_HIVE.getX(), robotY.getAsDouble());
+
+        }
+    }
+
+    private void updateRobotPoint() {
+        robotPoint = new Point(robotX.getAsDouble(), robotY.getAsDouble());
+    }
+
+    private void determineQuadrant() {
+        robotX = () -> follower.pose().x();
+        robotY = () -> follower.pose().y();
+        //for RED alliance
+        if (alliance == Alliance.RED && robotY.getAsDouble() > RED_TOP_HIVE.getY()) {
+            targetHive = TargetHive.TOP_HIVE;
+            quadrant = Quadrant.QUADRANT3;
+        } else if (alliance == Alliance.RED && robotY.getAsDouble() < RED_BOTTOM_HIVE.getY()) {
+            targetHive = TargetHive.BOTTOM_HIVE;
+            quadrant = Quadrant.QUADRANT2;
+        } else {
+            telemetry.addLine("The Robot is not in a good position to shoot. Please Reposition and try again.");
+            telemetry.update();
+        }
+        //for BLUE alliance
+        if (alliance == Alliance.BLUE && robotY.getAsDouble() > BLUE_TOP_HIVE.getY()) {
+            targetHive = TargetHive.TOP_HIVE;
+            quadrant = Quadrant.QUADRANT1;
+        } else if (alliance == Alliance.BLUE && robotY.getAsDouble() < BLUE_BOTTOM_HIVE.getY()) {
+            targetHive = TargetHive.BOTTOM_HIVE;
+            quadrant = Quadrant.QUADRANT4;
+        } else {
+            telemetry.addLine("The Robot is not in a good position to shoot. Please Reposition and try again.");
+            telemetry.update();
+        }
+
+    }
     /**
      *
      * separate the field into quadrants (used for trig) the origin of the quadrants should be
@@ -84,9 +155,6 @@ public class TargetHeading {
      *  get robot's heading
      *  return robot's heading minus 90
      *  if robot's heading - 90 < 0, add 360 or use % -360
-     *
-     * 
-     *
      */
 
 

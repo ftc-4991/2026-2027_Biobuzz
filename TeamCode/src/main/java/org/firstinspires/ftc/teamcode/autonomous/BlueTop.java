@@ -90,7 +90,7 @@ public class BlueTop extends OpMode {
                     loadingMotor.setPower(loaderPower);
 
                 }), //Single-run instructions like setting power
-                waitMs(6000),
+                waitMs(8000),
                 Command.build().setStart(() -> {
                     flywheelPower = 0;
                     flywheel.setPower(flywheelPower);

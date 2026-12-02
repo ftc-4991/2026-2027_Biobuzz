@@ -86,7 +86,7 @@ public class RedTop extends OpMode {
                     loadingMotor.setPower(loaderPower);
 
                 }),
-                waitMs(12000), //TODO put in a reaonsable amount of time because Laedon is mean
+                waitMs(8000), //TODO put in a reaonsable amount of time because Laedon is mean
                 Command.build().setStart(() -> {
                     flywheel.setPower(0);
                     loadingMotor.setPower(0);
