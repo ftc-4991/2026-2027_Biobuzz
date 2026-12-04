@@ -29,7 +29,9 @@ public class RedTopLoading extends OpMode {
     CRServo leftIntake;
     CRServo rightIntake;
     DcMotor flywheel;
+    DcMotor transferMotor;
     double flywheelPower = 0.6;
+    double transferMotorPower=0.5;
     Servo hood;
     double hoodPosition = 0;
     DcMotor turretMotor; //Rotation
@@ -52,6 +54,7 @@ public class RedTopLoading extends OpMode {
         leftIntake = hardwareMap.get(CRServo.class, "leftRoller");
         rightIntake = hardwareMap.get(CRServo.class, "rightRoller");
         flywheel = hardwareMap.get(DcMotor.class, "flyWheelRoller");
+        transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
         hood = hardwareMap.get(Servo.class, "hood");
         turretMotor = hardwareMap.get(DcMotor.class, "turret horizontal rotation motor");
 
@@ -63,6 +66,7 @@ public class RedTopLoading extends OpMode {
         leftIntake.setDirection(DcMotorSimple.Direction.REVERSE);
         rightIntake.setDirection(DcMotorSimple.Direction.FORWARD);
         flywheel.setDirection(DcMotorSimple.Direction.FORWARD);
+        transferMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         turretMotor.setDirection(DcMotor.Direction.FORWARD);
         loadingMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         Scheduler.reset();
@@ -81,8 +85,10 @@ public class RedTopLoading extends OpMode {
 
                 Command.build().setStart(() -> {
                     flywheelPower = 0.6;
+                    transferMotorPower = 0.75;
                     //hood.setPosition(hoodPosition); //TODO set the position variable to what is necessary for the distance
                     flywheel.setPower(flywheelPower);
+                    transferMotor.setPower(transferMotorPower);
 
                     //TODO figure out what is necessary for the launch of pollen in the loading mechanism
                     loadingMotor.setPower(loaderPower);

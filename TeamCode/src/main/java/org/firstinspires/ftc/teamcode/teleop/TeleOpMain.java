@@ -24,7 +24,8 @@ public class TeleOpMain extends LinearOpMode {
     DcMotor flyWheelRoller; //Wheel for the Turret
     Servo flyWheelHood;  //Hood of the Turret
     DcMotor flyWheelRotationalMotor;  //Motor to rotate the Turret
-    DcMotor transferWheel;  //Wheel to take the pollen from the intake to the turret
+    //DcMotor transferWheel;  //Wheel to take the pollen from the intake to the turret
+    DcMotor transferMotor; // Motor to get the pollen from the intake to the transfer wheel
 
     //Creating the Booleans
     double flyWheelRotation;
@@ -63,7 +64,8 @@ public class TeleOpMain extends LinearOpMode {
         flyWheelRoller = hardwareMap.get(DcMotor.class, "flyWheelRoller");
         flyWheelHood = hardwareMap.get(Servo.class, "hood");
         flyWheelRotationalMotor = hardwareMap.get(DcMotor.class, "turretHorizontalRotationMotor");
-        transferWheel=hardwareMap.get(DcMotor.class,"transferWheel");
+        //transferWheel=hardwareMap.get(DcMotor.class,"transferWheel");
+        transferMotor=hardwareMap.get(DcMotor.class,"transferMotor");
 
     }
 
@@ -74,7 +76,8 @@ public class TeleOpMain extends LinearOpMode {
         //Choosing how the motor runs at default
         flyWheelRotationalMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        //Setting the brake variable
+        //Setting the
+        // brake variable
         flyWheelRotationalMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         //Setting the motor's directions
@@ -87,7 +90,8 @@ public class TeleOpMain extends LinearOpMode {
         rightRoller.setDirection(DcMotorSimple.Direction.FORWARD);
         flyWheelRoller.setDirection(DcMotorSimple.Direction.FORWARD);
         flyWheelRotationalMotor.setDirection(DcMotor.Direction.FORWARD);
-        transferWheel.setDirection(DcMotorSimple.Direction.REVERSE);
+        //transferWheel.setDirection(DcMotorSimple.Direction.REVERSE);
+        transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         //Setting the fly wheel shield initial position
         flyWheelHoodPosition = 0.5;
@@ -247,14 +251,29 @@ public class TeleOpMain extends LinearOpMode {
     /**
      * Loader Wheel Controls
      */
-    public void transferWheelControls(){
+    /*public void transferWheelControls(){
          //Setting the Transfer Wheel actions
          if(gamepad2.left_bumper){
              transferWheel.setPower(0.5);
          }while(gamepad2.right_bumper){
              transferWheel.setPower(0);
          }
+     } **/
+
+     public void transferMotorControls()
+     {
+        if(gamepad1.right_trigger>0.9){
+            transferMotor.setPower(0.75);
+        }else{
+            transferMotor.setPower(0);
+        }
+        if(gamepad1.left_trigger>0.9) {
+            transferMotor.setPower(-0.75);
+        }else{
+            transferMotor.setPower(0);
+         }
      }
+
 
     /**
      * Updating the telemetry.
@@ -290,9 +309,10 @@ public class TeleOpMain extends LinearOpMode {
 
            flyWheelHoodControls();
 
-           flyWheelRotationControls();
+           //flyWheelRotationControls();
 
-           transferWheelControls();
+           //transferWheelControls();
+            transferMotorControls();
 
             settingPowers();
 
