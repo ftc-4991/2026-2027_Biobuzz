@@ -36,7 +36,7 @@ public class AutoBackup extends LinearOpMode{
         backLeft.setPower(0.5);
         backRight.setPower(0.5);
         //set amount of time robot is in movement
-        sleep(2000);
+        sleep(1050);
         //stop motors power
         frontLeft.setPower(0);
         frontRight.setPower(0);
