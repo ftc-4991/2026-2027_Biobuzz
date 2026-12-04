@@ -264,14 +264,12 @@ public class TeleOpMain extends LinearOpMode {
      {
         if(gamepad1.right_trigger>0.9){
             transferMotor.setPower(0.75);
-        }else{
+        } else if (gamepad1.left_trigger>0.9) {
+            transferMotor.setPower(-0.75);
+        }else {
             transferMotor.setPower(0);
         }
-        if(gamepad1.left_trigger>0.9) {
-            transferMotor.setPower(-0.75);
-        }else{
-            transferMotor.setPower(0);
-         }
+
      }
 
 
