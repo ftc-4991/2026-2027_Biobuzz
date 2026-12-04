@@ -190,7 +190,7 @@ public class TeleOpMain extends LinearOpMode {
          }
          //The Fly wheels basic speed
          if (gamepad2.aWasPressed()){
-             flyWheelRollerPower=(0.6);
+             flyWheelRollerPower=(0.65);
          }
      }
 
@@ -263,7 +263,7 @@ public class TeleOpMain extends LinearOpMode {
      public void transferMotorControls()
      {
         if(gamepad1.right_trigger>0.9){
-            transferMotor.setPower(0.75);
+            transferMotor.setPower(0.9);
         } else if (gamepad1.left_trigger>0.9) {
             transferMotor.setPower(-0.75);
         }else {
