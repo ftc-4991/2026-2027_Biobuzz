@@ -260,7 +260,8 @@ public class TeleOpMain extends LinearOpMode {
          }
      } **/
 
-     public void transferMotorControls()
+    /** Setting the variables for the transfer mechanism */
+     public void transferControls()
      {
         if(gamepad1.right_trigger>0.9){
             transferMotor.setPower(0.9);
@@ -310,7 +311,7 @@ public class TeleOpMain extends LinearOpMode {
            //flyWheelRotationControls();
 
            //transferWheelControls();
-            transferMotorControls();
+            transferControls();
 
             settingPowers();
 
