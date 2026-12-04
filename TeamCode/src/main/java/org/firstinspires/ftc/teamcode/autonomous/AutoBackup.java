@@ -2,10 +2,11 @@ package org.firstinspires.ftc.teamcode.autonomous;
 //Sophia Schetz
 //12/1/2026
 //BioBuzz 2026-2027
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-
+@Autonomous
 public class AutoBackup extends LinearOpMode{
     //Setting names for the motors
     DcMotor frontLeft;
