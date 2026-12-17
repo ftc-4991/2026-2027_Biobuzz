@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystems.shooter;
 import static org.firstinspires.ftc.teamcode.robot.constants.HardwareDevices.HARDWARE_MAP;
 import static org.firstinspires.ftc.teamcode.robot.constants.HardwareDevices.RPM312_TICKS_PER_REV;
 import static org.firstinspires.ftc.teamcode.robot.constants.HardwareDevices.RPM6000_TICKS_PER_REV;
+import static org.firstinspires.ftc.teamcode.robot.constants.HardwareDevices.flywheel;
 import static org.firstinspires.ftc.teamcode.robot.constants.HardwareDevices.turret;
 
 import com.acmerobotics.dashboard.FtcDashboard;
@@ -35,8 +36,7 @@ public class Flywheel extends SubsystemBase {
     private static final double wheelRadiusMeters = 0.03175;
 
     public Flywheel() {
-        Flywheel flywheel = new Flywheel();
-        motor = new MotorEx(HARDWARE_MAP, flywheel.m_name, flywheel.goBuilda);
+        motor = new MotorEx(HARDWARE_MAP, flywheel.motorName, flywheel.goBILDA);
         ftcDashboard = FtcDashboard.getInstance();
     }
 
@@ -52,7 +52,7 @@ public class Flywheel extends SubsystemBase {
         ftcDashboard.sendTelemetryPacket(packet);
     }
 
-    public Command pidToTarget(DoubleSupplier targetHeading) {
+    public Command pidToTarget(DoubleSupplier targetSpeed) {
         final Flywheel turret = this;
         return new Command() {
             @Override
@@ -63,17 +63,22 @@ public class Flywheel extends SubsystemBase {
             @Override
             public void execute() {
                 PIDController pidController = new PIDController(PID.p, PID.i, PID.d);
-                double error = targetHeading.getAsDouble() - getCurrentSurfaceSpeed();
+                double error = targetSpeed.getAsDouble() - getCurrentSurfaceSpeed();
                 while (error > Math.PI) error -= 2 * Math.PI;
                 while (error < -Math.PI) error += 2 * Math.PI;
 
                 TelemetryPacket packet = new TelemetryPacket();
 
-                packet.put("Subsystems/Turret/Target Heading (rads)", targetHeading.getAsDouble());
+                packet.put("Subsystems/Flywheel/Target Speed (m/s)", targetSpeed.getAsDouble());
 
                 ftcDashboard.sendTelemetryPacket(packet);
+                double trueThing = -pidController.calculate(targetSpeed.getAsDouble(), error) + motor.get();
+                motor.set(trueThing);
+            }
 
-                motor.set(-pidController.calculate(targetHeading.getAsDouble(), error));
+            @Override
+            public void end(boolean interrupted){
+                motor.set(0);
             }
         };
     }

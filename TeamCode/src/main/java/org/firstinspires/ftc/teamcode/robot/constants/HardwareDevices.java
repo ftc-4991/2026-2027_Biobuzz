@@ -33,6 +33,8 @@ public class HardwareDevices {
     public static final MotorMeta brDrive = new MotorMeta("brDrive", Motor.GoBILDA.RPM_312);
     public static final MotorMeta turret = new MotorMeta("turret", Motor.GoBILDA.RPM_312);
 
+    public static final MotorMeta flywheel = new MotorMeta("flywheel", Motor.GoBILDA.BARE);
+
     public static final class MotorMeta {
         public final String motorName;
         public final Motor.GoBILDA goBILDA;

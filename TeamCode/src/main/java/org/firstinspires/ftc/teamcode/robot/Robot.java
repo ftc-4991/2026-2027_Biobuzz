@@ -13,6 +13,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Drive;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Pinpoint;
+import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Flywheel;
 import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Turret;
 
 public class Robot extends com.seattlesolvers.solverslib.command.Robot {
@@ -20,6 +21,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     private final FtcDashboard ftcDashboard;
     private final Drive drive;
     private final Turret turret;
+    private final Flywheel flywheel;
     private final Pinpoint pinpoint;
 
     public enum OpModeType {
@@ -31,6 +33,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         ftcDashboard = FtcDashboard.getInstance();
         drive = new Drive();
         turret = new Turret();
+        flywheel = new Flywheel();
         pinpoint = new Pinpoint();
 
         //Register subsystems
@@ -66,7 +69,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
                 )
         );
         gamepadOne.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(turret.resetTurretAngle());
-        gamepadOne.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whileHeld(turret.pidToTarget(() -> 0.0));
+        gamepadOne.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileHeld(flywheel.pidToTarget(() -> -8.0));
 //        CommandScheduler.getInstance().setDefaultCommand(drive, drive.pidToTarget(()-> 0.0));
     }
 
