@@ -36,7 +36,7 @@ public class RedBottomLoading extends OpMode {
     double loaderPower;
     Follower follower;
 
-    PoseFactory p;
+    PoseFactory p = PoseFactory.degrees();
     Pose startPose = p.of(60.1,133,270);
     Pose firstEndPose = p.of(57.7, 111.2, 270);
     Pose secondEndPose = p.of(10.17, 117.68, 270);
@@ -47,12 +47,12 @@ public class RedBottomLoading extends OpMode {
         bl = hardwareMap.get(DcMotor.class,"backLeft");
         br = hardwareMap.get(DcMotor.class,"backRight");
         intake = hardwareMap.get(DcMotor.class, "topRoller");
-        loadingMotor = hardwareMap.get(DcMotor.class, "transferWheel");
+        loadingMotor = hardwareMap.get(DcMotor.class, "transferMotor");
         leftIntake = hardwareMap.get(CRServo.class, "leftRoller");
         rightIntake = hardwareMap.get(CRServo.class, "rightRoller");
         flywheel = hardwareMap.get(DcMotor.class, "flyWheelRoller");
         hood = hardwareMap.get(Servo.class, "hood");
-        turretMotor = hardwareMap.get(DcMotor.class, "turret horizontal rotation motor");
+        turretMotor = hardwareMap.get(DcMotor.class, "turretHorizontalRotationMotor");
 
         fl.setDirection(DcMotorSimple.Direction.FORWARD);
         fr.setDirection(DcMotorSimple.Direction.FORWARD);

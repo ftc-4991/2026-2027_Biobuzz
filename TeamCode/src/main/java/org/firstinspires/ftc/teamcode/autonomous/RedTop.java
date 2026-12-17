@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.autonomous;
 
 import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -39,7 +40,7 @@ public class RedTop extends OpMode {
     double loaderPower = 0.5;
     Follower follower;
 
-    PoseFactory p;
+    PoseFactory p = PoseFactory.degrees();
     Pose startPose = p.of( 59,8.5,90);
     Pose endPose = p.of(12, 47.2, 180);
     @Override
@@ -49,12 +50,12 @@ public class RedTop extends OpMode {
         bl = hardwareMap.get(DcMotor.class,"backLeft");
         br = hardwareMap.get(DcMotor.class,"backRight");
         intake = hardwareMap.get(DcMotor.class, "topRoller");
-        loadingMotor = hardwareMap.get(DcMotor.class, "transferWheel");
+        loadingMotor = hardwareMap.get(DcMotor.class, "transferMotor");
         leftIntake = hardwareMap.get(CRServo.class, "leftRoller");
         rightIntake = hardwareMap.get(CRServo.class, "rightRoller");
         flywheel = hardwareMap.get(DcMotor.class, "flyWheelRoller");
         hood = hardwareMap.get(Servo.class, "hood");
-        turretMotor = hardwareMap.get(DcMotor.class, "turret horizontal rotation motor");
+        turretMotor = hardwareMap.get(DcMotor.class, "turretHorizontalRotationMotor");
         transferMotor=hardwareMap.get(DcMotor.class,"transferMotor");
 
         fl.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -71,7 +72,10 @@ public class RedTop extends OpMode {
         follower = Constants.createFollower(hardwareMap);
         follower.setPose(startPose);
     }
-
+    @Override
+    public void start() {
+        schedule(autoRoutine());
+    }
     @Override
     public void loop() {
         follower.update();
@@ -82,13 +86,17 @@ public class RedTop extends OpMode {
         return sequential(
 
                 Command.build().setStart(() -> {
-                    flywheelPower = 0.6;
+                    flywheelPower = 0.65;
                     //hood.setPosition(hoodPosition); //TODO set the position variable to what is necessary for the distance
                     flywheel.setPower(flywheelPower);
 
                     //TODO figure out what is necessary for the launch of pollen in the loading mechanism
                     loadingMotor.setPower(loaderPower);
 
+
+
+                    flywheel.setPower(0);
+                    loadingMotor.setPower(0);
                 }),
                 waitMs(8000), //TODO put in a reaonsable amount of time because Laedon is mean
                 Command.build().setStart(() -> {

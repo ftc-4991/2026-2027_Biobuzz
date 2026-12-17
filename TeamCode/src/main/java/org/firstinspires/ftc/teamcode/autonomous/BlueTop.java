@@ -40,7 +40,7 @@ public class BlueTop extends OpMode {
     Follower follower;
     double loaderPower = 0.5;
 
-    PoseFactory p;
+    PoseFactory p = PoseFactory.degrees();
     Pose startPose = p.of(83,133,270);
     Pose endPose = p.of(129.5, 94.3, 0);
     @Override
@@ -50,12 +50,12 @@ public class BlueTop extends OpMode {
         bl = hardwareMap.get(DcMotor.class,"backLeft");
         br = hardwareMap.get(DcMotor.class,"backRight");
         intake = hardwareMap.get(DcMotor.class, "topRoller");
-        loadingMotor = hardwareMap.get(DcMotor.class, "transferWheel");
+        loadingMotor = hardwareMap.get(DcMotor.class, "transferMotor");
         leftIntake = hardwareMap.get(CRServo.class, "leftRoller");
         rightIntake = hardwareMap.get(CRServo.class, "rightRoller");
         flywheel = hardwareMap.get(DcMotor.class, "flyWheelRoller");
         hood = hardwareMap.get(Servo.class, "hood");
-        turretMotor = hardwareMap.get(DcMotor.class, "turret horizontal rotation motor");
+        turretMotor = hardwareMap.get(DcMotor.class, "turretHorizontalRotationMotor");
 
 
         fl.setDirection(DcMotorSimple.Direction.FORWARD);

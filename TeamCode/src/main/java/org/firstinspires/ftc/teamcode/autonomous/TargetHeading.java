@@ -10,6 +10,7 @@ import java.util.function.DoubleSupplier;
 
 public class TargetHeading {
 
+    //These hives are named based on whether they start w/ nectar (top) or not (bottom)
     public static final Point BLUE_TOP_HIVE = new Point(82.542, 82.542);
     public static final Point BLUE_BOTTOM_HIVE = new Point(82.542, 58.958);
     public static final Point RED_TOP_HIVE = new Point (58.958, 82.542);
@@ -19,6 +20,7 @@ public class TargetHeading {
 
     private DoubleSupplier currentHeading;
     private double targetHeading;
+    private double rawTargetHeading;
     private double hypotenuseDistance;
     private double xDistance;
     private double yDistance;
@@ -53,23 +55,56 @@ public class TargetHeading {
         robotX = () -> f.pose().x();
         robotY = () -> f.pose().y();
         robotPoint = new Point(robotX.getAsDouble(), robotY.getAsDouble());
-        determineQuadrant();
         setDistances();
     }
 
+
     private void setDistances() {
-        robotX = () -> follower.pose().x();
-        robotY = () -> follower.pose().y();
+        //ensures the values being used are up to date with when the method was called
+        determineQuadrant();
         updateRobotPoint();
 
+        //sets the third point in the triangle (that makes it a right angle)
+        //The corner point uses the y of the robot and the x of the hive, with the x based on the quadrant the robot is in.
         if (quadrant == Quadrant.QUADRANT3) {
             //Red Top
             cornerPoint = new Point(RED_TOP_HIVE.getX(), robotY.getAsDouble());
+            //Sets the distances of the triangle
+            yDistance = Math.abs(robotPoint.getY() - cornerPoint.getY());
+            xDistance = Math.abs(cornerPoint.getX() - RED_TOP_HIVE.getX());
+            hypotenuseDistance = Math.abs(Math.sqrt(Math.pow(xDistance, 2) + Math.pow(yDistance, 2)));
+
+        } else if (quadrant == Quadrant.QUADRANT2) {
+            //Red Bottom
+            cornerPoint = new Point(RED_BOTTOM_HIVE.getX(), robotY.getAsDouble());
+            //Sets the distances of the triangle
+            yDistance = Math.abs(robotPoint.getY() - cornerPoint.getY());
+            xDistance = Math.abs(cornerPoint.getX() - RED_BOTTOM_HIVE.getX());
+            hypotenuseDistance = Math.abs(Math.sqrt(Math.pow(xDistance, 2) + Math.pow(yDistance, 2)));
+
+        } else if (quadrant == Quadrant.QUADRANT1) {
+            //Blue Top
+            cornerPoint = new Point(BLUE_TOP_HIVE.getX(), robotY.getAsDouble());
+            //Sets the distances of the triangle
+            yDistance = Math.abs(robotPoint.getY() - cornerPoint.getY());
+            xDistance = Math.abs(cornerPoint.getX() - BLUE_TOP_HIVE.getX());
+            hypotenuseDistance = Math.abs(Math.sqrt(Math.pow(xDistance, 2) + Math.pow(yDistance, 2)));
+
+        } else if (quadrant == Quadrant.QUADRANT4) {
+            //Blue Bottom
+            cornerPoint = new Point(BLUE_BOTTOM_HIVE.getX(), robotY.getAsDouble());
+            //Sets the distances of the triangle
+            yDistance = Math.abs(robotPoint.getY() - cornerPoint.getY());
+            xDistance = Math.abs(cornerPoint.getX() - BLUE_BOTTOM_HIVE.getX());
+            hypotenuseDistance = Math.abs(Math.sqrt(Math.pow(xDistance, 2) + Math.pow(yDistance, 2)));
 
         }
+
     }
 
     private void updateRobotPoint() {
+        robotX = () -> follower.pose().x();
+        robotY = () -> follower.pose().y();
         robotPoint = new Point(robotX.getAsDouble(), robotY.getAsDouble());
     }
 
@@ -100,26 +135,73 @@ public class TargetHeading {
         }
 
     }
+
+    private void determineRawTargetHeading() {
+        scaleTriangle();
+
+        if (quadrant == Quadrant.QUADRANT1) {
+            //Blue Top
+            rawTargetHeading = Math.asin( xDistance/hypotenuseDistance);
+        } else if (quadrant == Quadrant.QUADRANT2) {
+            //Red Bottom
+            rawTargetHeading =  Math.asin(xDistance/hypotenuseDistance);
+        } else if (quadrant == Quadrant.QUADRANT3) {
+            //Red Top
+            rawTargetHeading =  Math.atan(yDistance/xDistance);
+        } else if (quadrant == Quadrant.QUADRANT4) {
+            //Blue Bottom
+            rawTargetHeading =  Math.acos(yDistance/hypotenuseDistance);
+        }
+    }
+    private void scaleTriangle() {
+        setDistances();
+        xDistance = xDistance / hypotenuseDistance;
+        yDistance = yDistance / hypotenuseDistance;
+        hypotenuseDistance = 1; //Itself divided by itself
+    }
+
+    private void determineAngleLimits() {
+
+        currentHeading = () -> follower.pose().heading();
+
+        upperAngleLimit = currentHeading.getAsDouble() + 90;
+        lowerAngleLimit = currentHeading.getAsDouble() - 90;
+
+    }
+    public double getValidTargetHeading() {
+        determineAngleLimits();
+        determineRawTargetHeading();
+
+        if (rawTargetHeading > upperAngleLimit || rawTargetHeading < lowerAngleLimit) {
+            telemetry.addData("Is the target angle w/in a forward 180 degree arc of the robot? ", false);
+            return follower.pose().heading();
+        }
+        targetHeading = rawTargetHeading;
+        telemetry.addData("Is the target angle w/in a forward 180 degree arc of the robot", true);
+        return targetHeading;
+    }
+
+
     /**
      *
-     * separate the field into quadrants (used for trig) the origin of the quadrants should be
+     * Done -- separate the field into quadrants (used for trig) the origin of the quadrants should be
      * based around the center of the hive that is being targeted. Targeted hives are based on the
      * y value of the robot (to determine the 'top' and 'bottom' hive to target) and the alliance
      *
      *
-     * determine which alliance the robot is on
+     * Done -- determine which alliance the robot is on (handled elsewhere)
      *
-     * put current robot position as a point (May need separate class to hold the data)
-     * determine which quadrants should be
+     * Done -- put current robot position as a point (May need separate class to hold the data)
+     * Done -- determine which quadrants should be
      *  if the robot is on blue alliance, the relevant quadrants should be 1 and 4
      *  if the robot is on red alliance, the relevant quadrants should be 2 and 3
      *
-     * determine all distances between the robot and  the ccenter of the targeted hive
-     *  one corner point should be the coordinates of the hive
-     *  one corner point should be the coordinates of the robot's position
-     *  one corner point should be the x coordinate of the hive and the y coordinate of the robot
+     * Done -- determine all distances between the robot and  the center of the targeted hive
+     * Done --  one corner point should be the coordinates of the hive
+     * Done --  one corner point should be the coordinates of the robot's position
+     * Done -- one corner point should be the x coordinate of the hive and the y coordinate of the robot
      *
-     * retrieve the raw target angle for the robot
+     * Done -- retrieve the raw target angle for the robot
      *  in quadrant 1 and 2, use arcsin; opposite to theta / hypotenuse
      *  in quadrant 3 use arctan;        opposite to theta / adjacent to theta
      *  in quadrant 4 use arccos;        adjacent to theta / hypotenuse
