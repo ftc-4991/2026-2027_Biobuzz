@@ -19,8 +19,6 @@ public class TeleOpMain2 extends LinearOpMode {
     DcMotor frontRight;
     DcMotor backRight;
     DcMotor topRoller;  //Top wheels of the Intake
-    CRServo leftRoller; //Left wheel of the Intake
-    CRServo rightRoller; //Right wheel of the Intake
     DcMotor flyWheelRoller; //Wheel for the Turret
     Servo flyWheelHood;  //Hood of the Turret
     DcMotor flyWheelRotationalMotor;  //Motor to rotate the Turret
@@ -59,8 +57,6 @@ public class TeleOpMain2 extends LinearOpMode {
         backLeft = hardwareMap.get(DcMotor.class,"backLeft");
         backRight = hardwareMap.get(DcMotor.class,"backRight");
         topRoller = hardwareMap.get(DcMotor.class, "topRoller");
-        leftRoller = hardwareMap.get(CRServo.class, "leftRoller");
-        rightRoller = hardwareMap.get(CRServo.class, "rightRoller");
         flyWheelRoller = hardwareMap.get(DcMotor.class, "flyWheelRoller");
         flyWheelHood = hardwareMap.get(Servo.class, "hood");
         flyWheelRotationalMotor = hardwareMap.get(DcMotor.class, "turretHorizontalRotationMotor");
@@ -86,8 +82,6 @@ public class TeleOpMain2 extends LinearOpMode {
         backLeft.setDirection(DcMotorSimple.Direction.FORWARD);
         backRight.setDirection(DcMotorSimple.Direction.REVERSE);
         topRoller.setDirection(DcMotorSimple.Direction.FORWARD);
-        leftRoller.setDirection(DcMotorSimple.Direction.REVERSE);
-        rightRoller.setDirection(DcMotorSimple.Direction.FORWARD);
         flyWheelRoller.setDirection(DcMotorSimple.Direction.FORWARD);
         flyWheelRotationalMotor.setDirection(DcMotor.Direction.FORWARD);
         //transferWheel.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -139,14 +133,10 @@ public class TeleOpMain2 extends LinearOpMode {
              if (isIntaking) {
                  isIntaking = false;
                  topRoller.setPower(0);
-                 leftRoller.setPower(0);
-                 rightRoller.setPower(0);
              } else {
                  isIntaking = true;
                  isRejecting = false; //prevents both variables from being true at once
                  topRoller.setPower(-1); //the motor has to be reversed to work as intended
-                 leftRoller.setPower(1);
-                 rightRoller.setPower(1);
              }
          }
 
@@ -156,20 +146,14 @@ public class TeleOpMain2 extends LinearOpMode {
                  isRejecting = false;
 
                  topRoller.setPower(0);
-                 leftRoller.setPower(0);
-                 rightRoller.setPower(0);
              } else {
                  isRejecting = true;
                  isIntaking = false; //Prevents variables from both being true at once
                  topRoller.setPower(1); //the motor has to be reversed to work as intended
-                 leftRoller.setPower(-1);
-                 rightRoller.setPower(-1);
              }
          } //end tag for if(isRejecting)
          if (gamepad1.bWasPressed()){
              topRoller.setPower(0);
-             leftRoller.setPower(0);
-             rightRoller.setPower(0);
          }
      }
 
