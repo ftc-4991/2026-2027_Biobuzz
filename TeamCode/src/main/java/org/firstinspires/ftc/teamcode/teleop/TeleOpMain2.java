@@ -19,6 +19,8 @@ public class TeleOpMain2 extends LinearOpMode {
     DcMotor frontRight;
     DcMotor backRight;
     DcMotor topRoller;  //Top wheels of the Intake
+    CRServo leftRoller; //Left wheel of the Intake
+    CRServo rightRoller; //Right wheel of the Intake
     DcMotor flyWheelRoller; //Wheel for the Turret
     Servo flyWheelHood;  //Hood of the Turret
     DcMotor flyWheelRotationalMotor;  //Motor to rotate the Turret
@@ -37,11 +39,15 @@ public class TeleOpMain2 extends LinearOpMode {
     double frontRightPower;
     double backLeftPower;
     double backRightPower;
+    double P = 0;
+    double F = 0;
     //Creating the variables for intake
     boolean isIntaking = false;
 
     //Creating the variable for reject
     boolean isRejecting = false;
+
+    DcMotorEx flywheel = null;
 
     //Control for the intake motors
     //boolean intake;
@@ -57,6 +63,8 @@ public class TeleOpMain2 extends LinearOpMode {
         backLeft = hardwareMap.get(DcMotor.class,"backLeft");
         backRight = hardwareMap.get(DcMotor.class,"backRight");
         topRoller = hardwareMap.get(DcMotor.class, "topRoller");
+        leftRoller = hardwareMap.get(CRServo.class, "leftRoller");
+        rightRoller = hardwareMap.get(CRServo.class, "rightRoller");
         flyWheelRoller = hardwareMap.get(DcMotor.class, "flyWheelRoller");
         flyWheelHood = hardwareMap.get(Servo.class, "hood");
         flyWheelRotationalMotor = hardwareMap.get(DcMotor.class, "turretHorizontalRotationMotor");
@@ -255,6 +263,13 @@ public class TeleOpMain2 extends LinearOpMode {
             transferMotor.setPower(0);
         }
 
+     }
+
+     public void PIDfControlls(){
+         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
+         flywheel.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+         flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
+         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
      }
 
 
