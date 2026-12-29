@@ -9,6 +9,7 @@ import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
+import com.seattlesolvers.solverslib.geometry.Translation2d;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -16,6 +17,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Drive;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Pinpoint;
 import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Flywheel;
 import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Hood;
+import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Turret;
 
 @Config
@@ -24,6 +26,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     public static double targetFlywheelSpeed = 8.0;
     private final FtcDashboard ftcDashboard;
     private final Drive drive;
+
+    private final Shooter shooter;
     private final Turret turret;
     private final Flywheel flywheel;
     private final Pinpoint pinpoint;
@@ -41,6 +45,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         flywheel = new Flywheel();
         pinpoint = new Pinpoint();
         hood = new Hood();
+
+        shooter = new Shooter(flywheel, turret, hood);
 
         //Register subsystems
         register(
@@ -81,6 +87,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         gamepadOne.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileHeld(flywheel.pidToTarget(() -> targetFlywheelSpeed));
         gamepadOne.getGamepadButton(GamepadKeys.Button.DPAD_UP).whileHeld(hood.goToPosition(()-> 1.0));
         gamepadOne.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whileHeld(hood.goToPosition(()-> 0));
+        gamepadOne.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whileHeld(shooter.aimAtTarget(() -> new Translation2d(0, 0), RobotState.getInstance()::getEstimatedGlobalPose));
 //        CommandScheduler.getInstance().setDefaultCommand(drive, drive.pidToTarget(()-> 0.0));
     }
 
