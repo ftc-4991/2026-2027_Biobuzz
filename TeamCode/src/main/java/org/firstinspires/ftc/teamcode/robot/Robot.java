@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.robot;
 import static org.firstinspires.ftc.teamcode.robot.constants.HardwareDevices.gamepadOne;
 
 import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
@@ -14,15 +15,19 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Drive;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drive.Pinpoint;
 import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Flywheel;
+import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Hood;
 import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Turret;
 
+@Config
 public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     //Subsystems go here
+    public static double targetFlywheelSpeed = 8.0;
     private final FtcDashboard ftcDashboard;
     private final Drive drive;
     private final Turret turret;
     private final Flywheel flywheel;
     private final Pinpoint pinpoint;
+    private final Hood hood;
 
     public enum OpModeType {
         TELEOP, AUTO
@@ -35,11 +40,15 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         turret = new Turret();
         flywheel = new Flywheel();
         pinpoint = new Pinpoint();
+        hood = new Hood();
 
         //Register subsystems
         register(
                 drive,
-                turret
+                turret,
+                flywheel,
+                pinpoint,
+                hood
         );
 
         initAll();
@@ -69,7 +78,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
                 )
         );
         gamepadOne.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(turret.resetTurretAngle());
-        gamepadOne.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileHeld(flywheel.pidToTarget(() -> -8.0));
+        gamepadOne.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileHeld(flywheel.pidToTarget(() -> targetFlywheelSpeed));
+        gamepadOne.getGamepadButton(GamepadKeys.Button.DPAD_UP).whileHeld(hood.goToPosition(()-> 1.0));
+        gamepadOne.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whileHeld(hood.goToPosition(()-> 0));
 //        CommandScheduler.getInstance().setDefaultCommand(drive, drive.pidToTarget(()-> 0.0));
     }
 

@@ -26,6 +26,7 @@ public class HardwareDevices {
     );
 
     public static final String pinpointName = "pinpoint";
+    public static final String hoodName = "hood";
 
     public static final MotorMeta flDrive = new MotorMeta("flDrive", Motor.GoBILDA.RPM_312);
     public static final MotorMeta frDrive = new MotorMeta("frDrive", Motor.GoBILDA.RPM_312);

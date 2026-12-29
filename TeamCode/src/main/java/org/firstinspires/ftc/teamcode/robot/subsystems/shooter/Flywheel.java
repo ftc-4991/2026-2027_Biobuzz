@@ -11,10 +11,12 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.controllers.PIDController;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.Subsystem;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 import org.firstinspires.ftc.teamcode.util.GearRatio;
@@ -24,9 +26,8 @@ import java.util.function.DoubleSupplier;
 
 @Config
 public class Flywheel extends SubsystemBase {
-    public static PIDCoefficients PID = new PIDCoefficients(0, 0, 0);
+    public static PIDFCoefficients PIDF = new PIDFCoefficients(-0.005, 0, 0, -0.08);
 
-    private static final GearRatio motorToMechanism = new GearRatio().gear(64).gear(176).axle();
     private final MotorEx motor;
 
     private final FtcDashboard ftcDashboard;
@@ -37,6 +38,7 @@ public class Flywheel extends SubsystemBase {
 
     public Flywheel() {
         motor = new MotorEx(HARDWARE_MAP, flywheel.motorName, flywheel.goBILDA);
+        motor.setInverted(true);
         ftcDashboard = FtcDashboard.getInstance();
     }
 
@@ -53,52 +55,27 @@ public class Flywheel extends SubsystemBase {
     }
 
     public Command pidToTarget(DoubleSupplier targetSpeed) {
-        final Flywheel turret = this;
+        final Flywheel flywheel = this;
         return new Command() {
             @Override
             public Set<Subsystem> getRequirements() {
-                return Set.of(turret);
+                return Set.of(flywheel);
             }
 
             @Override
             public void execute() {
-                PIDController pidController = new PIDController(PID.p, PID.i, PID.d);
-                double error = targetSpeed.getAsDouble() - getCurrentSurfaceSpeed();
-                while (error > Math.PI) error -= 2 * Math.PI;
-                while (error < -Math.PI) error += 2 * Math.PI;
-
+                PIDFController pidfController = new PIDFController(PIDF.p, PIDF.i, PIDF.d, PIDF.f);
                 TelemetryPacket packet = new TelemetryPacket();
 
                 packet.put("Subsystems/Flywheel/Target Speed (m/s)", targetSpeed.getAsDouble());
 
                 ftcDashboard.sendTelemetryPacket(packet);
-                double trueThing = -pidController.calculate(targetSpeed.getAsDouble(), error) + motor.get();
-                motor.set(trueThing);
+                motor.set(pidfController.calculate(getCurrentSurfaceSpeed(), targetSpeed.getAsDouble()));
             }
 
             @Override
             public void end(boolean interrupted){
                 motor.set(0);
-            }
-        };
-    }
-
-    public Command rotate(DoubleSupplier power) {
-        final Flywheel turret = this;
-        return new Command() {
-            @Override
-            public Set<Subsystem> getRequirements() {
-                return Set.of(turret);
-            }
-
-            @Override
-            public void execute() {
-                motor.set(power.getAsDouble());
-            }
-
-            @Override
-            public boolean isFinished() {
-                return false;
             }
         };
     }

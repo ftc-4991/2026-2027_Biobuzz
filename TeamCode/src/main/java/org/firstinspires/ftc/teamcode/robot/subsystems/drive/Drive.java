@@ -44,6 +44,10 @@ public class Drive extends SubsystemBase {
         br = new MotorEx(HARDWARE_MAP, brDrive.motorName, brDrive.goBILDA);
         bl = new MotorEx(HARDWARE_MAP, blDrive.motorName, blDrive.goBILDA);
 
+        fl.setInverted(true);
+        bl.setInverted(true);
+        br.setInverted(true);
+
         mecanumDrive = new MecanumDrive(fl, fr, bl, br);
 
         gyro = HARDWARE_MAP.get(IMU.class, HardwareDevices.gyroName);
