@@ -5,6 +5,7 @@ import static org.firstinspires.ftc.teamcode.robot.constants.HardwareDevices.pin
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.pedropathing.revhub.localizers.PinpointConfig;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
@@ -25,7 +26,7 @@ public class Pinpoint extends SubsystemBase {
     }
 
     public void configurePinpoint() {
-        pinpoint.setOffsets(-1.4389742453267256, -7.490844125822774, DistanceUnit.INCH);
+        pinpoint.setOffsets(-0.5336862098513626, -5.0185102928341845, DistanceUnit.INCH);
 
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
 
